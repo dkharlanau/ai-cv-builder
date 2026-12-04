@@ -2,10 +2,9 @@
 import fs from 'node:fs/promises';
 import { validateProfile } from '../lib/profile.mjs';
 
-const input = process.argv[2];
+const input = process.argv[2] || 'examples/profile.example.json';
 
 try {
-  if (!input) throw new Error('Usage: node scripts/validate-profile.mjs <profile.json>');
   const profile = JSON.parse(await fs.readFile(input, 'utf8'));
   const errors = validateProfile(profile);
   if (errors.length > 0) {
@@ -15,6 +14,6 @@ try {
     console.log(`Valid profile: ${input}`);
   }
 } catch (error) {
-  console.error(input ? `Unable to validate ${input}: ${error.message}` : error.message);
+  console.error(`Unable to validate ${input}: ${error.message}`);
   process.exitCode = 1;
 }

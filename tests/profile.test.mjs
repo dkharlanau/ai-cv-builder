@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import test from 'node:test';
 import { renderHtml, toJsonLd, validateProfile } from '../lib/profile.mjs';
-import { testProfile } from './helpers/site.mjs';
 
-const profile = testProfile();
+const profile = JSON.parse(await fs.readFile(new URL('../examples/profile.example.json', import.meta.url), 'utf8'));
 
-test('the required public fields form a valid profile', () => {
+test('the reference profile is valid', () => {
   assert.deepEqual(validateProfile(profile), []);
 });
 
@@ -23,7 +23,7 @@ test('validation rejects unknown fields, impossible dates and reversed experienc
   const invalid = structuredClone(profile);
   invalid.trackingId = 'not part of the public contract';
   invalid.review.lastReviewed = '2026-02-31';
-  invalid.experience = [{ role: 'Role', organization: 'Organization', start: '2023-01', end: '2022-12', highlights: ['Test entry'] }];
+  invalid.experience[0].end = '2022-12';
   assert.deepEqual(validateProfile(invalid), [
     'Profile contains unsupported field "trackingId".',
     'experience[0].end must not be earlier than start.',

@@ -2,21 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/dkharlanau/agent-ready-web-profile/v0.1.0/schema/site-profile.schema.json",
   "profileVersion": "0.1",
   "id": "ai-cv-builder",
-  "name": "AI-Ready CV Builder",
+  "name": "AI-Ready CV Builder demo",
   "canonicalUrl": "https://dkharlanau.github.io/ai-cv-builder/",
-  "description": "Dzmitryi Kharlanau, SAP consultant and systems analyst, built AI-Ready CV Builder to publish professional profiles as HTML, JSON and Schema.org JSON-LD.",
+  "description": "A synthetic, intentionally non-indexable demonstration of publishing one professional profile as HTML, portable JSON and Schema.org JSON-LD.",
   "languages": [
     "en"
   ],
-  "data": {
-    "distributions": [
-      {
-        "name": "Software and author metadata",
-        "url": "https://raw.githubusercontent.com/dkharlanau/ai-cv-builder/main/docs/ai/project.jsonld",
-        "mediaType": "application/ld+json"
-      }
-    ]
-  },
   "trust": {
     "provenance": "https://github.com/dkharlanau/ai-cv-builder/blob/main/README.md",
     "license": "https://github.com/dkharlanau/ai-cv-builder/blob/main/LICENSE"

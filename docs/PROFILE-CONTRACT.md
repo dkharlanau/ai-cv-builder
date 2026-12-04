@@ -18,13 +18,13 @@ Experience is optional. When present, each entry requires a role, organization, 
 
 ## Review boundary
 
-`review.lastReviewed` records when a human last checked the public profile. `review.publicDataOnly` must be `true` before the builder accepts the input. `review.indexable` controls the generated robots directive. Keep it `false` for drafts and non-canonical deployments.
+`review.lastReviewed` records when a human last checked the public profile. `review.publicDataOnly` must be `true` before the builder accepts the input. `review.indexable` controls the generated robots directive; keep it `false` for examples, drafts and non-canonical deployments.
 
 These fields are publication controls, not third-party verification. They do not establish identity, employment or professional competence.
 
 ## Generated representations
 
-With an explicit `--input`, the builder emits:
+The builder emits:
 
 - `index.html` for people and ordinary web clients;
 - `profile.json` as a faithful copy of the source;
