@@ -7,11 +7,10 @@ The project is intentionally narrow. It demonstrates a reproducible publishing p
 ## What it provides
 
 - a versioned JSON Schema for the source profile;
-- a non-personal example profile;
 - a validator with explicit, actionable errors;
 - a static-site builder that emits HTML, source JSON and JSON-LD from the same input;
 - deterministic tests for validation, escaping and structured-data output;
-- a GitHub Pages workflow for the generated demonstration site.
+- a GitHub Pages workflow for the project page and its software and author metadata.
 
 ## Quick start
 
@@ -24,12 +23,15 @@ npm run verify
 
 The generated site is written to `dist/`. `verify` validates and tests the source, rebuilds the site, and confirms that the generated representations agree. Open `dist/index.html` locally or serve the directory with any static file server.
 
-Build a different profile:
+By default, `npm run build` produces the project page and `project.jsonld`. The page credits the software author and links to the source code.
+
+Build and check a profile from your own reviewed input:
 
 ```bash
 node scripts/build-site.mjs \
   --input path/to/profile.json \
-  --output-dir dist
+  --output-dir .tmp/profile
+node scripts/check-dist.mjs --input path/to/profile.json --output-dir .tmp/profile
 ```
 
 Validate without building:
@@ -40,7 +42,7 @@ node scripts/validate-profile.mjs path/to/profile.json
 
 ## Source profile
 
-Start from [`examples/profile.example.json`](examples/profile.example.json). The contract is defined in [`schema/profile.schema.json`](schema/profile.schema.json).
+Create a JSON file using [the profile schema](schema/profile.schema.json) and [the field definitions](docs/PROFILE-CONTRACT.md). Pass its path with `--input`.
 
 The required fields are deliberately modest:
 
@@ -78,7 +80,7 @@ See [`docs/PROFILE-CONTRACT.md`](docs/PROFILE-CONTRACT.md) for field semantics a
 
 ## Deploy your own profile
 
-The included GitHub Pages workflow is reusable in a fork, but the example identity and canonical URL must be replaced first. Follow the [deployment and indexing checklist](docs/DEPLOYMENT.md) to set the project-site URL correctly, keep previews noindex, run the post-build verification gate, and inspect the live output before enabling indexing.
+The included GitHub Pages workflow publishes the project. To publish a personal profile from a fork, configure an explicit input and your own publisher metadata. The [deployment guide](docs/DEPLOYMENT.md) covers canonical URLs, preview indexing and verification.
 
 ## Repository status
 
@@ -90,7 +92,7 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Related projects
 
-- [Agent-Ready Web Profile](https://github.com/dkharlanau/agent-ready-web-profile) can inspect or describe the public surfaces of a deployed profile site. AI CV Builder does not currently emit an ARWP publisher profile, so no ARWP conformance is implied.
+- [Agent-Ready Web Profile](https://github.com/dkharlanau/agent-ready-web-profile) describes the project publisher through `ai/site-profile.json` in the Pages artifact. The Proof Mark declares partial scope.
 - [Enterprise Architecture Composer](https://github.com/dkharlanau/enterprise-architecture-composer) produces architecture decisions and evidence that may be linked from a skill entry when the artifact is already public and relevant. There is no automated import between the projects.
 - [Visual Workbench](https://github.com/dkharlanau/visual-workbench) can render a public explanatory visual that a profile links to as evidence. AI CV Builder treats the URL as provenance and does not verify the visual's meaning.
 

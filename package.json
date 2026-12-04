@@ -2,7 +2,11 @@
   "name": "ai-cv-builder",
   "version": "1.0.0",
   "private": true,
-  "description": "Dependency-free reference builder for a portable professional profile.",
+  "description": "A dependency-free Node.js tool for publishing a professional profile as HTML, JSON and Schema.org JSON-LD.",
+  "author": {
+    "name": "Dzmitryi Kharlanau",
+    "url": "https://dkharlanau.github.io/about/"
+  },
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -10,9 +14,10 @@
   },
   "scripts": {
     "build": "node scripts/build-site.mjs",
-    "check": "node scripts/validate-profile.mjs examples/profile.example.json && node --check lib/profile.mjs && node --check scripts/build-site.mjs && node --check scripts/check-dist.mjs && node --check scripts/validate-profile.mjs",
+    "check": "node --check lib/html.mjs && node --check lib/profile.mjs && node --check lib/project.mjs && node --check lib/site.mjs && node --check scripts/build-site.mjs && node --check scripts/check-dist.mjs && node --check scripts/validate-profile.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "test": "npm run check && node --test tests/*.test.mjs",
-    "verify": "npm test && npm run build && npm run check:dist"
+    "verify": "npm test && npm run clean && npm run build && npm run check:dist",
+    "clean": "node scripts/clean.mjs"
   }
 }
