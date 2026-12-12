@@ -2,19 +2,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { renderHtml, toJsonLd, validateProfile } from '../lib/profile.mjs';
-
-function option(name, fallback) {
-  const prefix = `--${name}=`;
-  const inline = process.argv.find((argument) => argument.startsWith(prefix));
-  if (inline) return inline.slice(prefix.length);
-  const index = process.argv.indexOf(`--${name}`);
-  return index >= 0 ? process.argv[index + 1] : fallback;
-}
-
-const input = option('input', 'examples/profile.example.json');
-const outputDirectory = option('output-dir', 'dist');
+import { siteOptions } from '../lib/cli.mjs';
 
 try {
+  const { input, outputDirectory } = siteOptions();
   const profile = JSON.parse(await fs.readFile(input, 'utf8'));
   const errors = validateProfile(profile);
   if (errors.length > 0) throw new Error(`Profile validation failed:\n${errors.map((error) => `- ${error}`).join('\n')}`);

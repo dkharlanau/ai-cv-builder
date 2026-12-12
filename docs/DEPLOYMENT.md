@@ -1,57 +1,71 @@
-# Deploying a profile safely
+# Deploying a profile
 
-This repository publishes a non-personal, noindex demonstration. A fork becomes a real professional profile only after its owner replaces the example data and reviews every public claim.
+This repository publishes a synthetic, noindex demonstration. The person profile uses `https://example.com/`; the publisher metadata describes `https://dkharlanau.github.io/ai-cv-builder/`. These identities deliberately differ.
 
-## 1. Prepare the source
+## Local artifact
 
-Copy `examples/profile.example.json` and edit it conservatively:
-
-- set `id` to a stable public identifier, commonly the canonical profile URL plus `#person`;
-- set `url` to the exact HTTPS URL where `index.html` will be published;
-- keep only public, inspectable identity and evidence links;
-- remove confidential clients, internal project details and private contact data;
-- leave `review.indexable` as `false` until the canonical deployment is live and reviewed.
-
-For a GitHub project site, the canonical URL normally includes the repository path:
-
-```text
-https://ACCOUNT.github.io/REPOSITORY/
-```
-
-## 2. Build and verify
+Use Node 24 from `.nvmrc`:
 
 ```bash
-npm ci
+npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
 ```
 
-`verify` validates the source, runs the test suite, rebuilds `dist/`, and confirms that the generated HTML, source JSON and JSON-LD agree. A successful build does not verify identity, employment or the relevance of an evidence link.
+`verify` runs source checks and tests, deletes the generated `dist/`, builds the profile, applies all publisher additions, then verifies the final artifact. `npm run build:pages` repeats only the clean build, staging and artifact checks. Neither command deploys anything or contacts the analytics service.
 
-To use another source or output directory:
+The order is defined once in `package.json`:
+
+1. Build `index.html`, `profile.json`, `profile.jsonld` and `.nojekyll`.
+2. Stage `docs/ai/site-profile.json` as `ai/site-profile.json` and add its discovery link.
+3. Add the Goose ARWP Proof Mark with partial scope.
+4. Add the existing consent-aware portfolio analytics.
+5. Verify the person representations, publisher data, discovery link and single instances of the additions.
+
+The default example retains `noindex,follow` and its example.com canonical. In `.arwp/adoption.json`, `release_state: local_only` permits this synthetic noindex exception; it does not prevent the GitHub workflow from running. An indexable person profile must have the same canonical URL as the publisher for ARWP staging to succeed.
+
+## Prepare a real profile or fork
+
+Copy `examples/profile.example.json` and edit the copy:
+
+- Set `id` to a stable public identifier, commonly the canonical URL plus `#person`.
+- Set `url` to the exact HTTPS page URL. A GitHub project site normally includes the repository path: `https://ACCOUNT.github.io/REPOSITORY/`.
+- Use public identity and evidence links; omit private contacts, confidential clients and internal project details.
+- Keep `review.indexable: false` until the canonical deployment and public claims have been reviewed.
+
+Build and check a custom core profile with identical arguments:
 
 ```bash
-node scripts/build-site.mjs --input path/to/profile.json --output-dir public
-node scripts/check-dist.mjs --input path/to/profile.json --output-dir public
+node scripts/build-site.mjs --input path/to/profile.json --output-dir .tmp/profile-preview
+node scripts/check-dist.mjs --input path/to/profile.json --output-dir .tmp/profile-preview
 ```
 
-## 3. Publish
+The core builder writes only its four files and does not clean a custom output directory. Use a fresh directory to avoid carrying old artifacts into a deployment. `npm run clean` only removes this repository's `dist/`.
 
-The included Pages workflow deploys `dist/` from `main`. In a fork, enable GitHub Pages with **GitHub Actions** as the source. The workflow runs the same `npm run verify` gate before uploading the site.
+To adopt the full Pages pipeline in a fork:
 
-After deployment, check all four public resources directly:
+- Update the source input in the `build` command and the `--input` passed to `check:dist` / `check:pages` in `package.json`. Keep the reference example for tests.
+- Update `.arwp/adoption.json` and `docs/ai/site-profile.json` together: publisher identity, canonical URL, public source links and release state must describe the fork. For a real profile, replace `local_only` with a state describing your publication; this removes the synthetic mismatch exception.
+- Review the owner-specific favicon and site name in `scripts/stage-arwp.mjs`.
+- Set your own `measurementId` in `scripts/inject-portfolio-analytics.mjs`, or deliberately remove the analytics stage and its corresponding checks/tests. The current ID belongs to the existing portfolio. The loader runs only after new or previously saved consent.
+- Keep or deliberately remove the Proof Mark stage and corresponding checks. The current mark says partial scope; it does not certify the person or guarantee discoverability.
+
+For portable output without these integrations, use the core build and `check:dist`, and adapt the workflow to upload that checked artifact.
+
+## Publish and inspect
+
+`.github/workflows/pages.yml` runs `npm run verify` and uploads `dist/` on a push to `main` or a manual workflow dispatch. `.github/workflows/ci.yml` runs the same verification for pull requests and main pushes on Node 24 and 26. In a fork, choose GitHub Actions as the Pages source.
+
+After an authorized deployment, inspect these public resources:
 
 ```text
 /
 /profile.json
 /profile.jsonld
+/ai/site-profile.json
 ```
 
-The HTML contains the fourth representation: an embedded copy of the same JSON-LD.
+Check that the HTML's embedded JSON-LD equals the standalone file, that canonical and robots metadata still match the input, and that discovery points to the intended publisher. Confirm the evidence links work without privileged access. Local verification checks generated content, not live HTTP status, DNS, identity, indexing or claims.
 
-## 4. Review before indexing
+Update `review.lastReviewed` after reviewing the actual public profile. Set `review.indexable: true` only when indexing is wanted for that canonical deployment. Keep examples and previews noindex.
 
-Confirm that canonical and evidence URLs return the intended public resources, then update `review.lastReviewed`. Set `review.indexable` to `true` only for the canonical deployment and only when search indexing is wanted. Preview, fork and example deployments should normally remain `noindex,follow`.
-
-## Optional discovery metadata
-
-[Agent-Ready Web Profile](https://github.com/dkharlanau/agent-ready-web-profile) can inspect a deployed site or describe its public data surfaces. AI CV Builder does not currently generate an ARWP publisher profile, and ARWP adoption is not required to publish valid HTML or Schema.org JSON-LD. If you add discovery metadata, validate the deployed URLs instead of copying unverified capability claims.
+The ARWP adoption file also retains publisher-maintained editorial and measurement metadata. It is not a substitute for runtime checks, and missing search or citation observations are not proof of ranking or recommendations.

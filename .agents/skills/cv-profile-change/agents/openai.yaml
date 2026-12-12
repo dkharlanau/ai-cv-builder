@@ -1,0 +1,4 @@
+interface:
+  display_name: "CV Profile Change"
+  short_description: "Change profile fields and keep outputs consistent"
+  default_prompt: "Use $cv-profile-change to implement the requested profile change and verify HTML, JSON and JSON-LD consistency."

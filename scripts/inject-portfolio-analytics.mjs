@@ -4,7 +4,7 @@ import path from "node:path";
 const measurementId = "G-T2TS9NCN2N";
 const marker = "portfolio-consent-analytics";
 const ignored = new Set([".git", ".github", "node_modules", ".tmp", "reports", "test-results"]);
-const root = path.resolve(process.argv[2] || ".");
+const root = path.resolve(process.argv[2] || "dist");
 
 function walk(directory) {
   return fs.readdirSync(directory, {withFileTypes:true}).flatMap((entry) => {
@@ -35,7 +35,7 @@ const head = `<!-- portfolio-consent-analytics -->
     deny:function(){try{localStorage.setItem(key,'denied');}catch(e){} var n=d.getElementById('portfolio-analytics-consent');if(n)n.remove();}
   };
   try{if(localStorage.getItem(key)==='granted')load();}catch(e){}
-})(window,document,'G-T2TS9NCN2N');
+})(window,document,'${measurementId}');
 </script>`;
 
 const banner = `<div id="portfolio-analytics-consent" role="dialog" aria-label="Analytics preference" style="position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:390px;padding:16px;border:1px solid #d0d7de;border-radius:12px;background:#fff;color:#1f2328;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.18)">
