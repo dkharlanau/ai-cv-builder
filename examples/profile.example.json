@@ -12,11 +12,11 @@
   "skills": [
     {
       "name": "Process diagnostics",
-      "evidenceUrl": "https://example.com/work/process-diagnostics"
+      "evidenceUrl": "https://dkharlanau.github.io/ai-cv-builder/demo/evidence/#process-diagnostics"
     },
     {
       "name": "Data quality",
-      "evidenceUrl": "https://example.com/work/data-quality"
+      "evidenceUrl": "https://dkharlanau.github.io/ai-cv-builder/demo/evidence/#data-quality"
     }
   ],
   "experience": [

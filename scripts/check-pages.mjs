@@ -23,6 +23,14 @@ try {
   assert.match(html, /<meta name="google-site-verification" content="[^"]+">/, 'project page must include Search Console verification');
   assert.equal([...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"\s*>/g)].map((match) => match[1]).join(''), escapeHtml(publisher.canonicalUrl), 'project canonical must match publisher');
   assert.match(html, /href="\.\/demo\/"/, 'project page must link to the demo');
+  assert.equal(demo.match(/data-synthetic-demo-notice/g)?.length, 1, 'demo must identify the fictional profile exactly once');
+  const evidence = await fs.readFile(path.join(options.outputDirectory, 'demo/evidence/index.html'), 'utf8');
+  assert.match(evidence, /<meta name="robots" content="noindex,follow">/, 'fictional evidence must remain noindex');
+  for (const skill of source.skills) {
+    const target = new URL(skill.evidenceUrl);
+    assert.equal(`${target.origin}${target.pathname}`, new URL('demo/evidence/', publisher.canonicalUrl).href, 'demo skill must link to the staged sample');
+    assert.ok(target.hash && evidence.includes(`id="${target.hash.slice(1)}"`), 'each demo skill must have a matching sample section');
+  }
   assert.doesNotMatch(html, /schema\.org\/.*Person|<script type="application\/ld\+json">/, 'project page must not identify the fictional person');
   assert.equal(demo.match(/<!-- portfolio-consent-analytics -->/g)?.length, 1, 'demo must have one analytics block');
   for (const name of ['profile.json', 'profile.jsonld']) {

@@ -21,7 +21,7 @@ The order is defined once in `package.json`:
 4. Add the existing consent-aware portfolio analytics.
 5. Verify the person representations, publisher data, discovery link and single instances of the additions.
 
-The default example retains `noindex,follow` and its example.com canonical. The homepage canonical matches the publisher metadata. The `local_only` release state does not prevent the GitHub workflow from running. The Pages check requires the example to remain noindex.
+The default example retains `noindex,follow` and its example.com canonical. The demo has a visible fictional-profile notice and links to noindex illustrative work samples under `demo/evidence/`. The example evidence URLs point to this project deployment; forks should replace them. The homepage canonical matches the publisher metadata. The `local_only` release state does not prevent the GitHub workflow from running. The Pages check requires the example to remain noindex.
 
 ## Prepare a real profile or fork
 
@@ -62,6 +62,7 @@ After an authorized deployment, inspect these public resources:
 /demo/
 /demo/profile.json
 /demo/profile.jsonld
+/demo/evidence/
 /sitemap.xml
 /ai/site-profile.json
 ```

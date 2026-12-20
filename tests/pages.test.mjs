@@ -19,6 +19,16 @@ test('Pages keeps the project indexable and the synthetic demo noindex', async (
   assert.match(home, /content="index,follow"/);
   assert.match(home, /href="https:\/\/dkharlanau\.github\.io\/ai-cv-builder\/"/);
   assert.match(demo, /content="noindex,follow"/);
+  assert.match(demo, /Fictional example profile/);
+  assert.match(demo, /illustrative, not proof of real work/);
+  const evidence = await fs.readFile(path.join(site.outputDirectory, 'demo/evidence/index.html'), 'utf8');
+  for (const skill of example.skills) {
+    const fragment = new URL(skill.evidenceUrl).hash.slice(1);
+    assert.ok(evidence.includes(`id="${fragment}"`));
+    assert.ok(demo.includes(skill.evidenceUrl));
+  }
+  assert.match(evidence, /Fictional examples/);
+  assert.match(evidence, /content="noindex,follow"/);
   assert.match(demo, /href="https:\/\/example\.com\/"/);
   stage(site.outputDirectory);
   assert.equal(await fs.readFile(path.join(site.outputDirectory, 'index.html'), 'utf8'), home);
