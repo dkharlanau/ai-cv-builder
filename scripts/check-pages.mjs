@@ -8,7 +8,9 @@ import { verifySite } from '../lib/site.mjs';
 
 try {
   const options = siteOptions();
-  const { html } = await verifySite(options);
+  const { html: demo, source } = await verifySite({ ...options, outputDirectory: path.join(options.outputDirectory, 'demo') });
+  assert.equal(source.review.indexable, false, 'the synthetic demo must remain noindex');
+  const html = await fs.readFile(path.join(options.outputDirectory, 'index.html'), 'utf8');
   const root = new URL('../', import.meta.url);
   const adoption = JSON.parse(await fs.readFile(new URL('.arwp/adoption.json', root), 'utf8'));
   const publisher = JSON.parse(await fs.readFile(new URL(adoption.profile_source, root), 'utf8'));
@@ -16,6 +18,20 @@ try {
   assert.equal(publisher.profileVersion, '0.1', 'ARWP profile version must remain supported');
   assert.equal(publisher.canonicalUrl, adoption.site_url, 'ARWP publisher identity must match adoption');
   assert.deepEqual(staged, publisher, 'staged ARWP profile must match its source');
+
+  assert.match(html, /<meta name="robots" content="index,follow">/, 'project page must be indexable');
+  assert.match(html, /<meta name="google-site-verification" content="[^"]+">/, 'project page must include Search Console verification');
+  assert.equal([...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]*)"\s*>/g)].map((match) => match[1]).join(''), escapeHtml(publisher.canonicalUrl), 'project canonical must match publisher');
+  assert.match(html, /href="\.\/demo\/"/, 'project page must link to the demo');
+  assert.doesNotMatch(html, /schema\.org\/.*Person|<script type="application\/ld\+json">/, 'project page must not identify the fictional person');
+  assert.equal(demo.match(/<!-- portfolio-consent-analytics -->/g)?.length, 1, 'demo must have one analytics block');
+  for (const name of ['profile.json', 'profile.jsonld']) {
+    assert.equal(await fs.readFile(path.join(options.outputDirectory, name), 'utf8'), await fs.readFile(path.join(options.outputDirectory, 'demo', name), 'utf8'), `legacy ${name} must match demo`);
+  }
+  await fs.access(path.join(options.outputDirectory, '.nojekyll'));
+  const sitemap = await fs.readFile(path.join(options.outputDirectory, 'sitemap.xml'), 'utf8');
+  const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(locations, [publisher.canonicalUrl], 'sitemap must contain only the indexable project page');
 
   const discovery = [...html.matchAll(/<link\b[^>]*\bid="arwp-profile-discovery"[^>]*>/g)];
   assert.equal(discovery.length, 1, 'HTML must have exactly one ARWP discovery link');

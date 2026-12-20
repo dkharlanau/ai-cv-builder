@@ -22,7 +22,7 @@ npm ci
 npm run verify
 ```
 
-The generated site is written to `dist/`. `verify` checks all JavaScript/JSON sources, runs the tests, cleans the generated directory, builds the full Pages artifact (including ARWP, Proof Mark and consent-aware analytics), and verifies the final output. Open `dist/index.html` locally or serve the directory with any static file server. This command does not deploy.
+The generated site is written to `dist/`. `verify` checks all JavaScript/JSON sources, runs the tests, cleans the generated directory, builds the full Pages artifact (including ARWP, Proof Mark and consent-aware analytics), and verifies the final output. Open `dist/index.html` locally or serve the directory with any static file server. The project page is indexable; `dist/demo/` contains the fictional, noindex profile. This command does not deploy.
 
 For just the portable profile without publisher additions, run `npm run clean && npm run build && npm run check:dist`.
 

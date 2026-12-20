@@ -2,33 +2,42 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { example, fixture, root, run, stage } from './helpers/site.mjs';
+import { example, fixture, run, stage } from './helpers/site.mjs';
 
-const adoption = JSON.parse(await fs.readFile(path.join(root, '.arwp/adoption.json'), 'utf8'));
-
-for (const canonical of [example.url, adoption.site_url]) {
-  test(`Pages staging is repeatable and preserves profile identity: ${canonical}`, async (t) => {
-    const profile = structuredClone(example);
-    profile.url = canonical;
-    profile.name = 'Alex & Morgan';
-    profile.summary = 'Evidence & public work with literal $& text.';
-    profile.review.indexable = canonical === adoption.site_url;
-    const site = await fixture(t, profile);
-    run('build-site.mjs', site.args);
-    stage(site.outputDirectory);
-    run('check-pages.mjs', site.args);
-    const file = path.join(site.outputDirectory, 'index.html');
-    const first = await fs.readFile(file, 'utf8');
-    stage(site.outputDirectory);
-    assert.equal(await fs.readFile(file, 'utf8'), first, 'staging twice must not duplicate or alter metadata');
-    run('check-pages.mjs', site.args);
-    if (canonical === adoption.site_url) {
-      assert.match(first, /property="og:title" content="Alex &amp; Morgan/);
-      assert.doesNotMatch(first, /&amp;amp;/);
-      assert.match(first, /property="og:description" content="Evidence &amp; public work with literal \$&amp; text\."/);
-    }
-  });
+async function buildPages(site) {
+  run('build-site.mjs', ['--input', site.input, '--output-dir', path.join(site.outputDirectory, 'demo')]);
+  run('stage-project.mjs', [site.outputDirectory]);
+  stage(site.outputDirectory);
 }
+
+test('Pages keeps the project indexable and the synthetic demo noindex', async (t) => {
+  const site = await fixture(t);
+  await buildPages(site);
+  run('check-pages.mjs', site.args);
+  const home = await fs.readFile(path.join(site.outputDirectory, 'index.html'), 'utf8');
+  const demo = await fs.readFile(path.join(site.outputDirectory, 'demo/index.html'), 'utf8');
+  assert.match(home, /content="index,follow"/);
+  assert.match(home, /href="https:\/\/dkharlanau\.github\.io\/ai-cv-builder\/"/);
+  assert.match(demo, /content="noindex,follow"/);
+  assert.match(demo, /href="https:\/\/example\.com\/"/);
+  stage(site.outputDirectory);
+  assert.equal(await fs.readFile(path.join(site.outputDirectory, 'index.html'), 'utf8'), home);
+  run('check-pages.mjs', site.args);
+});
+
+test('Pages verification rejects indexing the demo or including it in the sitemap', async (t) => {
+  const site = await fixture(t);
+  await buildPages(site);
+  const demoPath = path.join(site.outputDirectory, 'demo/index.html');
+  const demo = await fs.readFile(demoPath, 'utf8');
+  await fs.writeFile(demoPath, demo.replace('noindex,follow', 'index,follow'));
+  run('check-pages.mjs', site.args, 1);
+  await fs.writeFile(demoPath, demo);
+  const sitemapPath = path.join(site.outputDirectory, 'sitemap.xml');
+  const sitemap = await fs.readFile(sitemapPath, 'utf8');
+  await fs.writeFile(sitemapPath, sitemap.replace('</urlset>', '<url><loc>https://dkharlanau.github.io/ai-cv-builder/demo/</loc></url></urlset>'));
+  assert.match(run('check-pages.mjs', site.args, 1).stderr, /sitemap/);
+});
 
 test('ARWP rejects an indexable foreign canonical without staging files', async (t) => {
   const profile = structuredClone(example);
@@ -44,9 +53,7 @@ test('ARWP rejects an indexable foreign canonical without staging files', async 
 
 test('Pages verification rejects missing integrations and modified publisher data', async (t) => {
   const site = await fixture(t);
-  run('build-site.mjs', site.args);
-  run('check-pages.mjs', site.args, 1);
-  stage(site.outputDirectory);
+  await buildPages(site);
   const file = path.join(site.outputDirectory, 'index.html');
   const html = await fs.readFile(file, 'utf8');
   for (const marker of ['id="arwp-profile-discovery"', 'data-goose-arwp-proof-mark="0.1"', '<!-- portfolio-consent-analytics -->']) {

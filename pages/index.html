@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Ready CV Builder — Publish a portable professional profile</title>
+  <meta name="description" content="Build a professional profile as readable HTML, portable JSON and Schema.org JSON-LD from one source. Explore the synthetic demo and source code.">
+  <meta name="robots" content="index,follow">
+  <meta name="google-site-verification" content="m3UcGPRGqrUOxlILk3nmlzAhZZB6vkZ4BSwqOBDEnfA">
+  <link rel="canonical" href="https://dkharlanau.github.io/ai-cv-builder/">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #19251f; background: #f6f7f2; }
+    body { margin: 0; }
+    main, footer { max-width: 58rem; margin: auto; padding: 0 1.5rem; }
+    header { padding: 4.5rem 0 3rem; }
+    .eyebrow { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #356451; }
+    h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.06; letter-spacing: -.04em; max-width: 17ch; margin: .5rem 0 1.25rem; }
+    .lead { font-size: 1.25rem; line-height: 1.6; max-width: 44rem; }
+    a { color: #075b42; text-underline-offset: .2em; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    .actions a { display: inline-block; padding: .8rem 1.1rem; border: 1px solid #195f47; border-radius: .4rem; font-weight: 650; }
+    .actions a:first-child { background: #195f47; color: white; text-decoration: none; }
+    section { border-top: 1px solid #ccd7cd; padding: 2rem 0; }
+    h2 { font-size: 1.55rem; letter-spacing: -.02em; }
+    p, li { line-height: 1.7; max-width: 48rem; }
+    code { font-size: .92em; overflow-wrap: anywhere; }
+    footer { border-top: 1px solid #ccd7cd; padding-top: 1.5rem; padding-bottom: 2rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">AI-Ready CV Builder · Reference implementation</p>
+      <h1>One profile, three useful formats.</h1>
+      <p class="lead">AI-Ready CV Builder turns one professional profile into a readable web page, portable JSON and Schema.org JSON-LD. It is a small, dependency-free reference project for people who want to publish and inspect their own profile data.</p>
+      <div class="actions"><a href="./demo/">Explore the synthetic demo</a><a href="https://github.com/dkharlanau/ai-cv-builder">View the source on GitHub</a></div>
+    </header>
+    <section>
+      <h2>How it works</h2>
+      <p>Write a profile in JSON, validate its public fields, and build a static site with Node.js. The generator produces HTML for readers, the source profile as JSON, and a conservative Person projection in JSON-LD. The embedded and standalone structured data come from the same projection.</p>
+      <p><a href="https://github.com/dkharlanau/ai-cv-builder#quick-start">Read the quick start</a> or inspect the <a href="./demo/profile.json">example JSON</a> and <a href="./demo/profile.jsonld">JSON-LD</a>.</p>
+    </section>
+    <section>
+      <h2>See the example</h2>
+      <p>The demo uses Alex Morgan, a fictional person, and example.com links. It is deliberately excluded from search indexing. The example illustrates the output format; it is not a real CV or evidence of someone's experience.</p>
+      <p><a href="./demo/">Open the demo profile</a></p>
+    </section>
+    <section>
+      <h2>What the project does and does not do</h2>
+      <p>The builder runs locally without a database, server or LLM integration. You choose what public information and evidence to include. It does not verify identity or claims, and structured data does not guarantee indexing, search placement, recruiter discovery or AI recommendations.</p>
+      <p>For a real profile, review every claim, use public evidence, set your own canonical URL and decide explicitly whether to allow indexing. See the <a href="https://github.com/dkharlanau/ai-cv-builder/blob/main/docs/PROFILE-CONTRACT.md">profile contract</a> and <a href="https://github.com/dkharlanau/ai-cv-builder/blob/main/docs/DEPLOYMENT.md">deployment guide</a>.</p>
+    </section>
+  </main>
+  <footer>Created by <a href="https://dkharlanau.github.io/">Dzmitryi Kharlanau</a> · <a href="https://github.com/dkharlanau/ai-cv-builder/blob/main/LICENSE">License</a></footer>
+</body>
+</html>

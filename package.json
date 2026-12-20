@@ -11,7 +11,7 @@
   "scripts": {
     "clean": "node scripts/clean.mjs",
     "build": "node scripts/build-site.mjs",
-    "build:pages": "npm run clean && npm run build && node scripts/stage-arwp.mjs dist && node scripts/inject-goose-proof-mark.mjs dist && node scripts/inject-portfolio-analytics.mjs dist && npm run check:pages",
+    "build:pages": "npm run clean && node scripts/build-site.mjs --output-dir dist/demo && node scripts/stage-project.mjs dist && node scripts/stage-arwp.mjs dist && node scripts/inject-goose-proof-mark.mjs dist && node scripts/inject-portfolio-analytics.mjs dist && npm run check:pages",
     "check": "node scripts/check-source.mjs && node scripts/validate-profile.mjs examples/profile.example.json",
     "check:dist": "node scripts/check-dist.mjs",
     "check:pages": "node scripts/check-pages.mjs",
